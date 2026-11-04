@@ -30,7 +30,13 @@ const INK_45 = '#8f8e8a';
 const FONT_FILES = {
     serif: 'node_modules/@fontsource/newsreader/files/newsreader-latin-500-normal.woff2',
     serifItalic: 'node_modules/@fontsource/newsreader/files/newsreader-latin-400-italic.woff2',
-    sans: 'node_modules/@fontsource/inter/files/inter-latin-400-normal.woff2'
+    sans: 'node_modules/@fontsource/inter/files/inter-latin-400-normal.woff2',
+    // Newsreader has no Cyrillic at all, so Russian titles fall through to
+    // Literata, a book serif close enough in colour. Inter has Cyrillic, but in
+    // its own subset file.
+    serifCyrillic: 'node_modules/@fontsource/literata/files/literata-cyrillic-500-normal.woff2',
+    serifItalicCyrillic: 'node_modules/@fontsource/literata/files/literata-cyrillic-400-italic.woff2',
+    sansCyrillic: 'node_modules/@fontsource/inter/files/inter-cyrillic-400-normal.woff2'
 } as const;
 
 type SatoriFont = { name: string; data: ArrayBuffer; weight: 400 | 500; style: 'normal' | 'italic' };
@@ -46,8 +52,8 @@ let fontsPromise: Promise<SatoriFont[]> | undefined;
  */
 function loadFonts(): Promise<SatoriFont[]> {
     fontsPromise ??= (async () => {
-        const [serif, serifItalic, sans] = await Promise.all(
-            [FONT_FILES.serif, FONT_FILES.serifItalic, FONT_FILES.sans].map(async (path) => {
+        const [serif, serifItalic, sans, serifCyrillic, serifItalicCyrillic, sansCyrillic] = await Promise.all(
+            [FONT_FILES.serif, FONT_FILES.serifItalic, FONT_FILES.sans, FONT_FILES.serifCyrillic, FONT_FILES.serifItalicCyrillic, FONT_FILES.sansCyrillic].map(async (path) => {
                 const bytes = await decompress(await readFile(new URL(`../../${path}`, import.meta.url)));
                 return bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer;
             })
@@ -55,7 +61,10 @@ function loadFonts(): Promise<SatoriFont[]> {
         return [
             { name: 'Newsreader', data: serif, weight: 500, style: 'normal' },
             { name: 'Newsreader', data: serifItalic, weight: 400, style: 'italic' },
-            { name: 'Inter', data: sans, weight: 400, style: 'normal' }
+            { name: 'Inter', data: sans, weight: 400, style: 'normal' },
+            { name: 'Literata', data: serifCyrillic, weight: 500, style: 'normal' },
+            { name: 'Literata', data: serifItalicCyrillic, weight: 400, style: 'italic' },
+            { name: 'Inter Cyrillic', data: sansCyrillic, weight: 400, style: 'normal' }
         ] satisfies SatoriFont[];
     })();
     return fontsPromise;
@@ -118,7 +127,7 @@ export async function renderOgPng(card: OgCard): Promise<Buffer> {
                 display: 'flex',
                 position: 'relative',
                 backgroundColor: PAPER,
-                fontFamily: 'Inter'
+                fontFamily: 'Inter, Inter Cyrillic'
             },
             children: [
                 // Dashed frame
@@ -155,7 +164,7 @@ export async function renderOgPng(card: OgCard): Promise<Buffer> {
                                 props: {
                                     style: {
                                         display: 'flex',
-                                        fontFamily: 'Newsreader',
+                                        fontFamily: 'Newsreader, Literata',
                                         fontWeight: 500,
                                         fontSize: titleSize(title),
                                         lineHeight: 1.14,

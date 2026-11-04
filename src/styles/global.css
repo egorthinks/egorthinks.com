@@ -1,6 +1,8 @@
 @import '@fontsource-variable/inter' layer(base);
 @import '@fontsource-variable/newsreader' layer(base);
 @import '@fontsource-variable/newsreader/wght-italic.css' layer(base);
+@import '@fontsource-variable/literata' layer(base);
+@import '@fontsource-variable/literata/wght-italic.css' layer(base);
 
 @import 'tailwindcss';
 /* The palette, tokens and components live in design-system.css so a second
