@@ -32,6 +32,9 @@ const blog = defineCollection({
             // take something apart and must leave the reader a runnable piece,
             // Lab notes are short and keep the cadence.
             kind: z.enum(['Essay', 'Build', 'Lab note']).default('Essay'),
+            // Language of the post body when it is not English, set as `lang` on
+            // the article so browsers, screen readers and search engines read it right.
+            lang: z.string().optional(),
             publishDate: z.coerce.date(),
             updatedDate: z.coerce.date().optional(),
             isFeatured: z.boolean().default(false),
