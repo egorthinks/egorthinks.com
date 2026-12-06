@@ -99,6 +99,16 @@ jobs:
                 <pre><code>{workflow}</code></pre>
             </CodeFrame>
 
+            <Button
+                href="https://github.com/egorthinks/git-bonsai#install-3-lines-of-yaml"
+                target="_blank"
+                rel="noopener"
+                class="mt-6"
+                data-bonsai-install
+            >
+                Install GitHub Action
+            </Button>
+
             <p class="text-main/70 mt-6 max-w-2xl text-sm leading-relaxed">
                 It writes four files: <code>bonsai.svg</code>, <code>bonsai.png</code>, a wind loop and a seed to today timelapse. Or skip CI
                 entirely and run it once:
@@ -136,3 +146,13 @@ $ npx git-bonsai --synth yourname                        # offline demo</code></
         </div>
     </article>
 </BaseLayout>
+
+<script>
+    import { trackEvent } from '../utils/analytics';
+
+    document.addEventListener('click', (event) => {
+        if (event.target instanceof Element && event.target.closest('[data-bonsai-install]')) {
+            trackEvent('install_clicked');
+        }
+    });
+</script>

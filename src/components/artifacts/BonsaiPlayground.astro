@@ -232,6 +232,7 @@ const actions = [
 </style>
 
 <script>
+    import { trackEvent } from '../../utils/analytics';
     import Bonsai from '../../vendor/bonsai-engine.js';
     import type { BonsaiDNA, Day, Frame, Metrics, RepoNode, Season, Skeleton } from '../../vendor/bonsai-engine.js';
 
@@ -423,11 +424,11 @@ const actions = [
 
                 if (reducedMotion) {
                     paint(Bonsai.renderFrame(dna, skel, { growthT: 1, windPhase: null }));
-                    return;
+                    return true;
                 }
 
                 for (let f = 0; f < GROWTH_FRAMES; f++) {
-                    if (state.generation !== gen) return;
+                    if (state.generation !== gen) return false;
                     const linear = f / (GROWTH_FRAMES - 1);
                     paint(Bonsai.renderFrame(dna, skel, { growthT: 1 - Math.pow(1 - linear, 2.2), windPhase: null }));
                     await sleep();
@@ -435,11 +436,11 @@ const actions = [
 
                 const frames: Frame[] = [];
                 for (let f = 0; f < WIND_FRAMES; f++) {
-                    if (state.generation !== gen) return;
+                    if (state.generation !== gen) return false;
                     frames.push(Bonsai.renderFrame(dna, skel, { windPhase: (f / WIND_FRAMES) * Math.PI * 2 }));
                     await sleep();
                 }
-                if (state.generation !== gen) return;
+                if (state.generation !== gen) return false;
 
                 state.windFrames = frames;
                 let i = 0;
@@ -447,6 +448,7 @@ const actions = [
                     paint(frames[i]);
                     i = (i + 1) % frames.length;
                 }, 80);
+                return true;
             }
 
             // -------------------------------------------------------- readout
@@ -615,7 +617,7 @@ const actions = [
 
             // --------------------------------------------------------- events
 
-            async function run(login: string, isDemo: boolean) {
+            async function run(login: string, isDemo: boolean, fromSubmit = false) {
                 if (!login) return;
                 if (readout) readout.hidden = true;
                 setStatus(isDemo ? `dreaming up a history for ${login} ...` : `reading @${login}'s history ...`);
@@ -636,7 +638,10 @@ const actions = [
                     history.replaceState(null, '', url);
 
                     setStatus(DONE[state.path]);
-                    await grow(metrics);
+                    const completed = await grow(metrics);
+                    if (completed && fromSubmit && island.isConnected) {
+                        trackEvent('tree_generated');
+                    }
                 } catch (err) {
                     setStatus((err as Error)?.message ?? String(err), true);
                 }
@@ -644,7 +649,7 @@ const actions = [
 
             form.addEventListener('submit', (event) => {
                 event.preventDefault();
-                void run(input.value.trim().replace(/^@/, ''), demo?.checked ?? false);
+                void run(input.value.trim().replace(/^@/, ''), demo?.checked ?? false, true);
             });
 
             seasonInputs.forEach((radio) => {
@@ -672,6 +677,7 @@ const actions = [
                 link.download = name;
                 link.click();
                 URL.revokeObjectURL(link.href);
+                trackEvent('image_downloaded');
             }
 
             island.querySelectorAll<HTMLButtonElement>('[data-bonsai-action]').forEach((button) => {
@@ -687,6 +693,7 @@ const actions = [
                     if (kind === 'share') {
                         const text = `My GitHub history grew a ${state.dna.style} ${state.dna.species} bonsai #gitbonsai\n${location.href}`;
                         window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
+                        trackEvent('share_clicked');
                         return;
                     }
 
