@@ -20,8 +20,22 @@ const { showHeader = true, ...head } = Astro.props;
                 document.documentElement.classList.add('dark');
             }
         </script>
+        <script is:inline>
+        window.goatcounter = { no_onload: true };
+    
+        document.addEventListener('astro:page-load', () => {
+            window.goatcounter?.count?.();
+        });
+        </script>
+        <script
+            is:inline
+            defer
+            data-goatcounter="https://egorthinks.goatcounter.com/count"
+            src="https://gc.zgo.at/count.js"
+        ></script>
         <ClientRouter />
         <script is:inline src="/theme-toggle.js"></script>
+        
     </head>
     <body class="bg-main text-main">
         <SketchDefs />
